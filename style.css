@@ -95,7 +95,7 @@ main:focus:not(:focus-visible) { outline: none; }
 .hero-copy { align-self: center; position: relative; z-index: 1; padding: clamp(1.25rem, 3.75vw, 3.65rem); padding-right: .65rem; }
 .hero-kicker { display: flex; align-items: center; gap: .52rem; color: #f2c498; font-size: .76rem; font-weight: 720; letter-spacing: .105em; }
 .hero-kicker span { background: #ffbd79; border-radius: 1rem; width: .48rem; height: .48rem; flex-shrink: 0; }
-.hero h1 { margin: .6rem 0 .8rem; font-size: clamp(2.65rem, 5.1vw, 5.25rem); line-height: .99; font-weight: 800; letter-spacing: -.063em; }
+.hero h1 { margin: .6rem 0 .8rem; font-size: clamp(2.6rem, 4.45vw, 4.75rem); line-height: .99; font-weight: 800; letter-spacing: -.063em; }
 .hero h1 em { color: var(--orange); font-style: normal; }
 .hero p { color: #d4deeb; max-width: 28rem; font-size: clamp(.96rem, 1.32vw, 1.11rem); line-height: 1.55; }
 .hero-cta { margin-top: 1.4rem; }
@@ -312,6 +312,66 @@ input[type="search"], select, .tutor-panel textarea {
 .lab-workspace { max-width: 65rem; }
 .lab-workspace .editor-body { height: clamp(14rem, 42vh, 26rem); }
 
+.track-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: 1rem; }
+.track-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-width: 0; gap: .62rem; padding: .72rem;
+  border: 1px solid var(--line); border-radius: .76rem; background: white;
+}
+.track-card:hover { border-color: #9eafc5; background: #f9fbff; }
+.track-card strong, .track-card small { display: block; }
+.track-card strong { font-size: 1.02rem; }
+.track-card small { margin-top: .11rem; color: var(--muted); font-size: .82rem; }
+.track-count { margin-left: auto; align-self: flex-start; color: var(--muted); font-size: .74rem; white-space: nowrap; }
+.track-filters { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: .95rem; }
+.track-filters a {
+  display: inline-flex; align-items: center; min-height: 2.38rem; padding: .35rem .85rem;
+  border: 1px solid #d4deea; border-radius: .48rem; background: white; font-weight: 690; color: var(--blue); font-size: .9rem;
+}
+.track-filters a[aria-current="page"] { background: #213852; color: white; border-color: #213852; }
+.track-filters a:not([aria-current]):hover { background: #edf4fb; }
+
+.web-sample, .web-workspace { min-width: 0; margin-top: .8rem; }
+.web-sample .button { margin: .75rem 0 0; }
+.web-sample iframe { margin-top: .6rem; }
+.web-code-block { min-width: 0; margin-top: .52rem; border-radius: .55rem; overflow: hidden; background: #16263c; color: #e6f0fb; }
+.web-code-block > div { padding: .4rem .67rem; background: #243955; font: .82rem var(--mono); }
+.web-code-block pre, .hints .web-code-block pre {
+  padding: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #e6f0fb; font: .89rem/1.52 var(--mono);
+}
+.web-code-block pre code { font: inherit; }
+.web-editor { border: 1px solid #304b68; border-radius: .65rem; overflow: hidden; background: #16263c; color: #e6f0fb; }
+.web-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.web-fields label { display: grid; min-width: 0; }
+.web-fields label + label { border-left: 1px solid #3a5472; }
+.web-fields label > span { padding: .45rem .66rem; border-bottom: 1px solid #3a5472; color: #e6f0fb; font-size: .85rem; font-weight: 740; }
+.web-fields small { margin-left: .48rem; color: #bdd0e7; font-size: .76rem; font-weight: 500; }
+.web-fields textarea {
+  width: 100%; min-width: 0; min-height: 11.25rem; height: 15.8rem; max-height: 42rem; resize: vertical;
+  padding: .55rem .68rem; border: 0; background: #16263c; color: #e6f0fb;
+  font: .89rem/1.55 var(--mono); tab-size: 2;
+}
+.web-fields textarea:focus-visible { outline-offset: -3px; }
+.web-result, .web-tests { margin-top: .65rem; border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; background: white; }
+.web-preview-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .42rem;
+  padding: .42rem .65rem; border-bottom: 1px solid #dbe4ee; background: #edf3fa; color: #304e6b;
+}
+.web-preview-bar strong { font-size: .91rem; }
+.web-sizes { display: flex; flex-wrap: wrap; gap: .29rem; }
+.web-sizes button {
+  min-height: 1.94rem; padding: .26rem .5rem; border: 1px solid #c6d5e5; border-radius: .37rem;
+  color: #223d57; background: white; font-size: .77rem; font-weight: 680;
+}
+.web-sizes button[aria-pressed="true"] { color: white; background: #294866; border-color: #294866; }
+.web-viewport { display: flex; align-items: flex-start; overflow: auto; background: #f3f6fa; }
+.web-preview { display: block; flex: 0 0 auto; margin: 0 auto; width: 100%; min-height: 14.5rem; border: 0; background: white; }
+.web-sample .web-preview { border: 1px solid var(--line); border-radius: .5rem; }
+.web-preview[data-size="phone"] { width: 390px; }
+.web-preview[data-size="desktop"] { width: 900px; }
+.web-check-frame { position: fixed; left: -12000px; top: 0; border: 0; visibility: hidden; }
+.web-tests { padding: .65rem .7rem; }
+.web-tests .output-body { padding: .58rem 0 0; min-height: 0; }
+
 .tutor-panel { display: grid; gap: .55rem; max-width: 48rem; }
 .tutor-panel > label { margin-top: .35rem; font-weight: 650; }
 .tutor-panel > label span, .tutor-panel > p { color: var(--muted); font-weight: 500; font-size: .9rem; }
@@ -329,6 +389,8 @@ input[type="search"], select, .tutor-panel textarea {
   .sidebar-bottom { font-size: .73rem; }
   .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lesson-grid { grid-template-columns: minmax(0, 1fr) 12rem; }
+  .track-card { grid-template-columns: auto minmax(0, 1fr); column-gap: .5rem; row-gap: .22rem; }
+  .track-count { grid-column: 2; margin-left: 0; }
 }
 @media (max-width: 850px) {
   .app { display: block; }
@@ -375,6 +437,14 @@ input[type="search"], select, .tutor-panel textarea {
   .progress-row { grid-template-columns: 2rem minmax(0, 1fr) 3.3rem 2.25rem; gap: .35rem; }
   .progress-row .module-icon { width: 2rem; height: 2rem; font-size: .97rem; }
   .progress-name { font-size: .85rem; }
+  .track-cards { gap: .42rem; }
+  .track-card { grid-template-columns: 1fr; justify-items: start; align-content: start; gap: .32rem; padding: .5rem; }
+  .track-card .module-icon { height: 1.9rem; width: 1.9rem; font-size: .94rem; }
+  .track-card small { display: none; }
+  .track-count { grid-column: 1; white-space: normal; }
+  .web-fields { grid-template-columns: 1fr; }
+  .web-fields label + label { border-left: 0; border-top: 1px solid #3a5472; }
+  .web-fields textarea { height: 11.25rem; }
 }
 @media (max-width: 350px) {
   .lesson-aside, .module-grid { grid-template-columns: 1fr; }

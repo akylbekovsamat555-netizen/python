@@ -1,8 +1,9 @@
-import { modules, lessons, lessonById } from "./course.js";
+import { modules, lessons, lessonById } from "./course.js?v=2";
+import { bindWebEditor, bindWebSample, webCodeBlocks, webEditor, webLabStarter, webSample } from "./web-lab.js";
 
 const main = document.querySelector("main");
 const key = "python-lab-ky-v1";
-const emptyState = { work: {}, last: "hello", sandbox: 'name = "Python"\nprint(f"Салам, {name}!")', sandboxInput: "" };
+const emptyState = { work: {}, last: "hello", sandbox: 'name = "Python"\nprint(f"Салам, {name}!")', sandboxInput: "", webSandbox: webLabStarter };
 let storageAvailable = true;
 let state;
 try {
@@ -73,7 +74,25 @@ function link(lesson, tab = "read") {
 
 function currentLesson() {
   const last = lessonById.get(state.last);
-  return last && !completed(last) ? last : lessons.find((lesson) => !completed(lesson)) || lessons[0];
+  if (last && !completed(last)) return last;
+  return lessons.find((lesson) => lesson.module.track === last?.module.track && !completed(lesson))
+    || lessons.find((lesson) => !completed(lesson)) || lessons[0];
+}
+
+const tracks = {
+  python: { label: "Python", detail: "Программа жана автоматташтыруу", icon: "terminal", color: "blue" },
+  html: { label: "HTML", detail: "Веб-барактын түзүлүшү", icon: "code", color: "peach" },
+  css: { label: "CSS", detail: "Стиль жана адаптивдүү макет", icon: "layers", color: "mint" },
+};
+
+function trackCards() {
+  return `<nav class="track-cards" aria-label="Окуу багыттары">${Object.entries(tracks).map(([id, track]) => {
+    const items = lessons.filter((lesson) => lesson.module.track === id);
+    const count = items.filter(completed).length;
+    return `<a class="track-card" href="#course/${id}"><span class="module-icon ${track.color}">${icon(track.icon)}</span>
+      <span><strong>${track.label}</strong><small>${track.detail}</small></span>
+      <span class="track-count">${count ? count + " / " : ""}${items.length} сабак</span></a>`;
+  }).join("")}</nav>`;
 }
 
 function moduleTile(module, index) {
@@ -96,9 +115,9 @@ function dashboard() {
   main.innerHTML = `
     <section class="hero">
       <div class="hero-copy">
-        <div class="hero-kicker"><span></span> КЫРГЫЗЧА PYTHON КУРСУ</div>
-        <h1>Python’ду<br><em>нөлдөн үйрөн.</em></h1>
-        <p>Алгачкы кодуңдан өз долбооруңа чейин. Сабакты оку, код жаз жана жыйынтыгыңды текшер.</p>
+        <div class="hero-kicker"><span></span> КЫРГЫЗЧА КОД САБАКТАРЫ</div>
+        <h1>Код жазууну<br><em>нөлдөн үйрөн.</em></h1>
+        <p>Python менен программа жаз. HTML жана CSS менен телефонуңа да ылайык сайт түз.</p>
         <a class="button primary hero-cta" href="${link(current)}">${icon("play")} ${allDone ? "Курсту кайталоо" : count || state.last !== "hello" ? "Окууну улантуу" : "Окууну баштоо"}</a>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -114,6 +133,7 @@ function dashboard() {
         </div>
       </div>
     </section>
+    ${trackCards()}
     <section class="continue-card" aria-labelledby="continue-title">
       <div class="continue-icon">${icon(allDone ? "check" : "terminal")}</div>
       <div class="continue-info"><p>${allDone ? "КУРС АЯКТАДЫ" : count ? "УЧУРДАГЫ САБАК" : "АЛГАЧКЫ КАДАМ"}</p><h2 id="continue-title">${allDone ? "Бардык сабакты бүтүрдүң!" : escape(current.title)}</h2></div>
@@ -138,18 +158,25 @@ function lessonRow(item) {
 }
 
 function catalog(id) {
+  const selectedModule = modules.find((module) => module.id === id);
+  const track = Object.hasOwn(tracks, id) ? id : selectedModule?.track || "";
+  const visibleModules = track ? modules.filter((module) => module.track === track) : modules;
   main.innerHTML = `${heading("Окуу жолу", "Сабактарды ирети менен өт же керектүү теманы танда.")}
-    <label class="search-label"><span>Сабак издөө</span><input id="search" type="search" placeholder="Мисалы: цикл, JSON же класстар"></label>
+    <nav class="track-filters" aria-label="Багыт боюнча тандоо">
+      ${[["", "Баары"], ...Object.entries(tracks).map(([id, value]) => [id, value.label])]
+        .map(([key, label]) => `<a href="#course${key ? "/" + key : ""}" ${key === track ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
+    </nav>
+    <label class="search-label"><span>Сабак издөө</span><input id="search" type="search" placeholder="Мисалы: цикл, форма же Grid"></label>
     <div id="catalog-list" class="catalog-list"></div>`;
   const list = document.querySelector("#catalog-list");
   const search = document.querySelector("#search");
   const draw = () => {
     const query = search.value.trim().toLocaleLowerCase();
-    list.innerHTML = modules.map((module, index) => {
+    list.innerHTML = visibleModules.map((module, index) => {
       const matching = lessons.filter((item) => item.module === module &&
-        `${module.title} ${item.title} ${item.goal}`.toLocaleLowerCase().includes(query));
+        `${tracks[module.track].label} ${module.title} ${item.title} ${item.goal}`.toLocaleLowerCase().includes(query));
       if (!matching.length) return "";
-      return `<details class="catalog-module" id="mod-${module.id}" ${query || id === module.id || (!id && index === 0) ? "open" : ""}>
+      return `<details class="catalog-module" id="mod-${module.id}" ${query || module === (selectedModule || visibleModules[0]) ? "open" : ""}>
         <summary><span class="module-icon ${module.color}">${icon(module.icon)}</span>
           <span><strong>${index + 1}. ${module.title}</strong><small>${module.description}</small></span>
           <span class="catalog-count">${module.lessons.filter(completed).length} / ${module.lessons.length}</span>
@@ -159,7 +186,7 @@ function catalog(id) {
   };
   draw();
   search.addEventListener("input", draw);
-  if (id) requestAnimationFrame(() => document.getElementById("mod-" + id)?.scrollIntoView({ block: "start" }));
+  if (selectedModule) requestAnimationFrame(() => document.getElementById("mod-" + id)?.scrollIntoView({ block: "start" }));
 }
 
 function showProgress() {
@@ -200,7 +227,7 @@ const exampleInput = { input: ["14"] };
 function readLesson(lesson) {
   return `<article class="panel theory">
     ${lesson.theory.map(([title, body]) => `<section><h2>${escape(title)}</h2><p>${escape(body)}</p></section>`).join("")}
-    ${sample(lesson.example)}
+    ${lesson.module.track === "python" ? sample(lesson.example) : webSample(lesson.example)}
     <a class="button primary" href="${link(lesson, "practice")}">Тапшырмага өтүү</a>
   </article>`;
 }
@@ -228,13 +255,15 @@ ${escape(inputs)}</textarea></details>
 
 function practiceLesson(lesson) {
   const work = progressFor(lesson.id);
+  const isPython = lesson.module.track === "python";
   return `<section class="panel assignment"><h2>${icon("code")} Тапшырма</h2><p>${escape(lesson.task)}</p>
     <div class="hints">
       <details><summary>${icon("bulb")} Жардамды көрсөтүү</summary><ol>${lesson.hints.map((hint) => `<li>${escape(hint)}</li>`).join("")}</ol></details>
-      <details><summary>Чечимдин үлгүсү</summary><pre><code>${escape(lesson.solution)}</code></pre></details>
+      <details><summary>Чечимдин үлгүсү</summary>${isPython ? `<pre><code>${escape(lesson.solution)}</code></pre>` : webCodeBlocks(lesson.solution)}</details>
     </div>
   </section>
-  ${editor(work.code ?? lesson.starter, work.inputs ?? lesson.checks[0].inputs.join("\n"), true)}
+  ${isPython ? editor(work.code ?? lesson.starter, work.inputs ?? lesson.checks[0].inputs.join("\n"), true)
+    : webEditor(work.web ?? lesson.starter, true)}
   <a class="button secondary practice-next" href="${link(lesson, "quiz")}">Кыска тестке өтүү</a>`;
 }
 
@@ -256,11 +285,12 @@ function quizLesson(lesson) {
 
 function lessonPage(lesson, tab) {
   const adjacent = lessons[lessons.indexOf(lesson) + 1];
+  const isPython = lesson.module.track === "python";
   state.last = lesson.id;
   save();
   main.innerHTML = `<a class="text-link back-link" href="#course/${lesson.module.id}">Окуу жолу / ${lesson.module.title}</a>
   <header class="page-title lesson-title">
-    <div class="lesson-eyebrow"><span class="module-icon ${lesson.module.color}">${icon(lesson.module.icon)}</span><span>Модуль ${lesson.moduleIndex + 1} · Сабак ${lesson.index + 1} / ${lesson.module.lessons.length}</span><span class="lesson-duration">${icon("clock")} ${lesson.minutes} мүнөт</span></div>
+    <div class="lesson-eyebrow"><span class="module-icon ${lesson.module.color}">${icon(lesson.module.icon)}</span><span>${tracks[lesson.module.track].label} · Сабак ${lesson.index + 1} / ${lesson.module.lessons.length}</span><span class="lesson-duration">${icon("clock")} ${lesson.minutes} мүнөт</span></div>
     <h1>${escape(lesson.title)}</h1><p>${escape(lesson.goal)}</p>
   </header>
   <div class="lesson-grid">
@@ -276,7 +306,8 @@ function lessonPage(lesson, tab) {
     <a class="button secondary" href="${adjacent ? link(adjacent) : "#progress"}">${adjacent ? "Кийинки сабак" : "Прогрессти көрүү"}</a>
   </nav>`;
 
-  if (tab === "read") {
+  if (tab === "read" && !isPython) bindWebSample(main, lesson.example);
+  if (tab === "read" && isPython) {
     const button = document.querySelector("#sample-run");
     const output = document.querySelector("#sample-result");
     button.addEventListener("click", async () => {
@@ -293,7 +324,19 @@ function lessonPage(lesson, tab) {
       }
     });
   }
-  if (tab === "practice") bindEditor(lesson);
+  if (tab === "practice" && isPython) bindEditor(lesson);
+  if (tab === "practice" && !isPython) {
+    bindWebEditor(main, {
+      starter: lesson.starter,
+      checks: lesson.checks,
+      filename: lesson.id,
+      onEdit: (web) => updateWork(lesson.id, { web }),
+      onPassed: () => {
+        updateWork(lesson.id, { passed: true });
+        refreshLessonProgress(lesson, "practice");
+      },
+    });
+  }
   if (tab === "quiz") {
     document.querySelector("#quiz-form").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -322,15 +365,28 @@ function refreshLessonProgress(lesson, tab) {
   }
 }
 
-function lab() {
-  main.innerHTML = `${heading("Код лабораториясы", "Python кодун жазып, иштетип көр. Ctrl + Enter менен да иштете аласың.")}
-    <div class="lab-workspace">${editor(state.sandbox, state.sandboxInput, false)}</div>`;
-  bindEditor();
+function lab(id) {
+  const isWeb = id === "web";
+  main.innerHTML = `${heading("Код лабораториясы", isWeb
+    ? "Барактын HTML жана CSS кодун оңдо. Өзгөрүүлөрдү төмөнкү терезеден көрөсүң."
+    : "Python кодун жазып, иштетип көр. Ctrl + Enter менен да иштете аласың.")}
+    <nav class="track-filters" aria-label="Коддун түрү">
+      <a href="#lab" ${!isWeb ? 'aria-current="page"' : ""}>Python</a>
+      <a href="#lab/web" ${isWeb ? 'aria-current="page"' : ""}>HTML жана CSS</a>
+    </nav>
+    <div class="lab-workspace">${isWeb ? webEditor(state.webSandbox, false) : editor(state.sandbox, state.sandboxInput, false)}</div>`;
+  if (isWeb) {
+    bindWebEditor(main, { starter: webLabStarter, onEdit: (web) => { state.webSandbox = web; save(); } });
+  } else {
+    bindEditor();
+  }
 }
 
 function gemini(id) {
   const lesson = lessonById.get(id) || currentLesson();
   const work = progressFor(lesson.id);
+  const isPython = lesson.module.track === "python";
+  const source = isPython ? work.code ?? lesson.starter : work.web ?? lesson.starter;
   main.innerHTML = `${heading("Gemini жардамчысы", "Сабакты түшүнүүгө, катаңды табууга же кошумча көнүгүү алууга суроо даярда.")}
     <section class="panel tutor-panel">
       <div class="tutor-context"><span class="module-icon purple">${icon("spark")}</span><div><strong>${escape(lesson.title)}</strong><small>${lesson.module.title}</small></div><a href="${link(lesson)}" class="text-link">Сабакты ачуу</a></div>
@@ -354,20 +410,20 @@ function gemini(id) {
   const preview = document.querySelector("#prompt-preview");
   const intents = {
     hint: "Даяр чечимди бербей, бир багыт көрсөт. Андан соң менден кийинки кадамды сура.",
-    explain: "Теманы жөнөкөй кыргызча, чакан Python 3 мисалы менен түшүндүр. Аягында түшүнгөнүмдү текшерген бир суроо бер.",
+    explain: "Теманы жөнөкөй кыргызча, чакан код мисалы менен түшүндүр. Аягында түшүнгөнүмдү текшерген бир суроо бер.",
     debug: "Ката болушу мүмкүн болгон сапты түшүндүр. Адегенде анын себебин айтып, кодду өзүм оңдогонго бир багыт бер.",
     practice: "Ушул темадан эки кошумча көнүгүү түз. Ар бирине максат, мисал киргизүү жана күтүлгөн натыйжа бер. Чечимди мен сураганча жашыр.",
   };
   const build = () => {
     const extra = question.value.trim();
     preview.value = [
-      "Сен Python 3 боюнча сабырдуу кыргызча мугалимсиң.",
+      `Сен ${isPython ? "Python 3" : tracks[lesson.module.track].label} боюнча сабырдуу кыргызча мугалимсиң.`,
       "Тема: " + lesson.title,
       "Максат: " + lesson.goal,
       "Тапшырма: " + lesson.task,
       intents[style.value],
       extra ? "Менин суроом: " + extra : "",
-      include.checked ? "Менин кодум:\n" + (work.code ?? lesson.starter) : "",
+      include.checked ? (isPython ? "Менин кодум:\n" + source : "HTML:\n" + source.html + "\n\nCSS:\n" + source.css) : "",
     ].filter(Boolean).join("\n\n");
   };
   [style, question, include].forEach((field) => field.addEventListener("input", build));
@@ -569,7 +625,7 @@ function route() {
   if (page === "lesson") lessonPage(lessonById.get(id) || lessons[0], ["read", "practice", "quiz"].includes(requestedTab) ? requestedTab : "read");
   if (page === "home") dashboard();
   if (page === "course") catalog(id);
-  if (page === "lab") lab();
+  if (page === "lab") lab(id);
   if (page === "progress") showProgress();
   if (page === "gemini") gemini(id);
   window.scrollTo(0, 0);

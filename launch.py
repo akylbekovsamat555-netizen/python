@@ -10,7 +10,8 @@ from pathlib import Path
 from threading import Timer
 
 
-WEB_ROOT = Path(__file__).resolve().parent / "web"
+PROJECT_ROOT = Path(__file__).resolve().parent
+WEB_ROOT = PROJECT_ROOT / "web" if (PROJECT_ROOT / "web" / "index.html").is_file() else PROJECT_ROOT
 SIGNATURE = b"python-lab-kg"
 
 
@@ -34,6 +35,13 @@ class CourseHandler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
+    def send_head(self):
+        target = Path(self.translate_path(self.path)).relative_to(WEB_ROOT)
+        if any(part.startswith(".") for part in target.parts):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -41,8 +49,8 @@ class CourseHandler(SimpleHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
-            "style-src 'self'; img-src 'self' data:; connect-src 'self'; "
-            "worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+            "frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         )
         super().end_headers()
 
