@@ -14,6 +14,9 @@ try {
 let worker;
 let workerReady = false;
 let activeJob;
+const runtimeLoadTimeout = 120000;
+const executionTimeout = 5000;
+const loadingMessage = "Python жүктөлүп жатат. Биринчи жолу көбүрөөк убакыт алышы мүмкүн…";
 
 function save() {
   try {
@@ -279,7 +282,7 @@ function lessonPage(lesson, tab) {
     button.addEventListener("click", async () => {
       button.disabled = true;
       output.hidden = false;
-      output.textContent = "Python иштеп жатат…";
+      output.textContent = workerReady ? "Python иштеп жатат…" : loadingMessage;
       try {
         const [result] = await runPython(lesson.example, [{ inputs: exampleInput[lesson.id] || [] }]);
         output.textContent = result.error || result.output || "Программа бүттү.";
@@ -402,7 +405,7 @@ function runPython(source, cases) {
       if (data.ready) {
         workerReady = true;
         clearTimeout(activeJob.timer);
-        activeJob.timer = setTimeout(() => stopWorker("Код убакыт чегинен ашты. Циклдин токтоо шартын текшер."), 5000);
+        activeJob.timer = setTimeout(() => stopWorker("Код убакыт чегинен ашты. Циклдин токтоо шартын текшер."), executionTimeout);
         return;
       }
       if (data.error) {
@@ -419,7 +422,7 @@ function runPython(source, cases) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => stopWorker(workerReady
       ? "Код убакыт чегинен ашты. Циклдин токтоо шартын текшер."
-      : "Python жүктөлбөй калды. Кайра иштетип көр."), workerReady ? 5000 : 30000);
+      : "Python жүктөлбөй калды. Кайра иштетип көр."), workerReady ? executionTimeout : runtimeLoadTimeout);
     activeJob = { resolve, reject, timer };
     worker.postMessage({ source, cases });
   });
@@ -481,7 +484,7 @@ function bindEditor(lesson) {
     run.disabled = true;
     if (check) check.disabled = true;
     stop.hidden = false;
-    results.textContent = workerReady ? "Python иштеп жатат…" : "Python жүктөлүп жатат…";
+    results.textContent = workerReady ? "Python иштеп жатат…" : loadingMessage;
     try {
       const feedback = await runPython(source, cases);
       results.innerHTML = outputOf(feedback, grading);
