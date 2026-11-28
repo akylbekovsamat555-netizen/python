@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15243b">
+  <meta name="description" content="Кыргызча интерактивдүү Python курсу. Нөлдөн баштап өз долбооруңду жаз.">
+  <title>Python Lab · Кыргызча Python курсу</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main-content">Мазмунга өтүү</a>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="Python Lab башкы бет">
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <span class="brand-name">Python<span>Lab</span></span>
+      </a>
+      <nav class="navigation" aria-label="Негизги меню">
+        <span class="nav-label">ОКУУ</span>
+        <a data-nav="home" href="#home"><span class="icon" data-icon="home"></span><span>Башкы бет</span></a>
+        <a data-nav="course" href="#course"><span class="icon" data-icon="book"></span><span>Окуу жолу</span></a>
+        <a data-nav="lab" href="#lab"><span class="icon" data-icon="terminal"></span><span>Код лабораториясы</span></a>
+        <a data-nav="progress" href="#progress"><span class="icon" data-icon="chart"></span><span>Прогресс</span></a>
+        <span class="nav-label tutor-label">ЖАРДАМ</span>
+        <a data-nav="gemini" href="#gemini"><span class="icon" data-icon="spark"></span><span>Gemini жардамчысы</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span>Курс офлайн иштейт</span>
+        <span class="language">КЫР</span>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <span id="breadcrumb">Окуу панели</span>
+        <a href="#progress" class="quick-progress">
+          <span class="icon" data-icon="chart"></span>
+          <span id="quick-progress-text">0 / 40 сабак</span>
+          <span class="quick-track"><progress id="quick-progress-meter" value="0" max="40"></progress></span>
+        </a>
+      </header>
+      <main id="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+  <noscript>Курсту ачуу үчүн браузерде JavaScript иштеп турушу керек.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
