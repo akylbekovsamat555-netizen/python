@@ -14,7 +14,7 @@ try {
 let worker;
 let workerReady = false;
 let activeJob;
-const runtimeLoadTimeout = 120000;
+const runtimeLoadTimeout = 300000;
 const executionTimeout = 5000;
 const loadingMessage = "Python жүктөлүп жатат. Биринчи жолу көбүрөөк убакыт алышы мүмкүн…";
 
