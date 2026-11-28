@@ -1,14 +1,19 @@
-importScripts("./vendor/pyodide.js");
-
 let runtime;
 let execute;
 
 async function initialize() {
-  const response = await fetch("./runner.py");
-  if (!response.ok) throw new Error("runner.py could not load");
-  const localIndex = new URL("./vendor/", self.location.href).href;
-  runtime = await loadPyodide({ indexURL: localIndex });
-  await runtime.loadPackage("sqlite3");
+  const runnerUrl = new URL("./runner.py", self.location.href);
+  const indexUrl = new URL("./vendor/", self.location.href);
+  const response = await fetch(runnerUrl);
+  if (!response.ok) throw new Error(`runner.py жүктөлгөн жок (HTTP ${response.status}). web папкасы толук жүктөлгөнүн текшер.`);
+  try {
+    importScripts(new URL("pyodide.js", indexUrl).href);
+    runtime = await loadPyodide({ indexURL: indexUrl.href });
+    await runtime.loadPackage("sqlite3");
+    runtime.runPython("import sqlite3");
+  } catch (error) {
+    throw new Error("Python файлдары жүктөлгөн жок. web/vendor папкасын толугу менен жүктө.\n" + error.message);
+  }
   const dict = runtime.globals.get("dict");
   const scope = dict();
   dict.destroy();

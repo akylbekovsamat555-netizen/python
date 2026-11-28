@@ -396,7 +396,7 @@ function stopWorker(message) {
 function runPython(source, cases) {
   if (activeJob) return Promise.reject(new Error("Башка программа иштеп жатат."));
   if (!worker) {
-    worker = new Worker("./python-worker.js");
+    worker = new Worker(new URL("./python-worker.js", import.meta.url));
     worker.onmessage = ({ data }) => {
       if (!activeJob) return;
       if (data.ready) {
