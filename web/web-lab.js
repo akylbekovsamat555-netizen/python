@@ -217,7 +217,7 @@ export function bindWebEditor(root, { starter, onEdit, checks, onPassed, filenam
   const update = () => { frame.srcdoc = documentFor(renderCode()); };
   let debounce;
   const changed = () => {
-    onEdit(renderCode());
+    onEdit?.(renderCode());
     clearTimeout(debounce);
     debounce = setTimeout(update, 220);
   };

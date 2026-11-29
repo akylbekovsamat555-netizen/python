@@ -1,9 +1,9 @@
-import { modules, lessons, lessonById } from "./course.js?v=2";
-import { bindWebEditor, bindWebSample, webCodeBlocks, webEditor, webLabStarter, webSample } from "./web-lab.js";
+import { modules, lessons, lessonById } from "./course.js?v=3";
+import { bindWebEditor, bindWebSample, webCodeBlocks, webEditor, webLabStarter, webSample } from "./web-lab.js?v=3";
 
 const main = document.querySelector("main");
 const key = "python-lab-ky-v1";
-const emptyState = { work: {}, last: "hello", sandbox: 'name = "Python"\nprint(f"Салам, {name}!")', sandboxInput: "", webSandbox: webLabStarter };
+const emptyState = { work: {}, last: lessons[0].id, sandbox: 'name = "Python"\nprint(f"Салам, {name}!")', sandboxInput: "", webSandbox: webLabStarter };
 let storageAvailable = true;
 let state;
 try {
@@ -117,19 +117,17 @@ function dashboard() {
       <div class="hero-copy">
         <div class="hero-kicker"><span></span> КЫРГЫЗЧА КОД САБАКТАРЫ</div>
         <h1>Код жазууну<br><em>нөлдөн үйрөн.</em></h1>
-        <p>Python менен программа жаз. HTML жана CSS менен телефонуңа да ылайык сайт түз.</p>
-        <a class="button primary hero-cta" href="${link(current)}">${icon("play")} ${allDone ? "Курсту кайталоо" : count || state.last !== "hello" ? "Окууну улантуу" : "Окууну баштоо"}</a>
+        <p>Тажрыйба керек эмес. Бир сап коддон баштап, Python менен программа жазасың. HTML жана CSS менен өз барагыңды түзөсүң.</p>
+        <a class="button primary hero-cta" href="${link(current)}">${icon("play")} ${allDone ? "Курсту кайталоо" : count || state.last !== emptyState.last ? "Окууну улантуу" : "Окууну баштоо"}</a>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="grid-squares"></div>
         <div class="code-window">
           <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span>hello.py</span><span class="window-type">PY</span></div>
           <div class="window-text">
-            <div><span class="code-number">01</span><span class="tk-comment"># Алгачкы программа</span></div>
-            <div><span class="code-number">02</span>name <span class="tk-op">=</span> <span class="tk-string">"Python"</span></div>
-            <div><span class="code-number">03</span><span class="tk-call">print</span>(<span class="tk-string">f"Салам, </span><span class="tk-var">{name}</span><span class="tk-string">!"</span>)</div>
+            <div><span class="code-number">01</span><span class="tk-call">print</span>(<span class="tk-string">"Салам!"</span>)</div>
           </div>
-          <div class="window-output"><span>❯</span> Салам, Python! <b></b></div>
+          <div class="window-output"><span>❯</span> Салам! <b></b></div>
         </div>
       </div>
     </section>
@@ -212,24 +210,76 @@ function showProgress() {
 
 function areaTabs(lesson, tab) {
   const work = progressFor(lesson.id);
+  const tabs = [["read", "Түшүндүрмө", false], ["practice", "Тапшырма", work.passed], ["quiz", "Кыска тест", work.quiz]];
+  if (lesson.extra) tabs.push(["extra", "Кошумча", progressFor(lesson.extra.id).passed]);
   return `<nav class="tabs" aria-label="Сабак бөлүктөрү">
-    ${[["read", "Түшүндүрмө", false], ["practice", "Тапшырма", work.passed], ["quiz", "Кыска тест", work.quiz]]
+    ${tabs
       .map(([id, title, done]) => `<a href="${link(lesson, id)}" ${tab === id ? 'aria-current="page"' : ""}>${title} ${done ? icon("check") : ""}</a>`).join("")}
   </nav>`;
 }
 
 function sample(codeText) {
-  return `<div class="sample"><div><span>${icon("terminal")} example.py</span><button class="subtle on-dark" id="sample-run" type="button">${icon("play")} Мисалды иштетүү</button></div><pre><code>${escape(codeText)}</code></pre><pre id="sample-result" class="sample-result" hidden role="status"></pre></div>`;
+  return `<div class="sample"><div><span>${icon("terminal")} example.py</span><button class="subtle on-dark" id="sample-run" type="button" aria-controls="sample-result">${icon("play")} Мисалды иштетүү</button></div>
+    <pre><code>${escape(codeText)}</code></pre><div id="sample-result" class="sample-result output-body" hidden role="status"></div></div>`;
 }
 
-const exampleInput = { input: ["14"] };
+const exampleInputs = { input: ["14"] };
 
 function readLesson(lesson) {
+  const { predict, steps, change } = lesson.guide;
+  const isPython = lesson.module.track === "python";
   return `<article class="panel theory">
     ${lesson.theory.map(([title, body]) => `<section><h2>${escape(title)}</h2><p>${escape(body)}</p></section>`).join("")}
-    ${lesson.module.track === "python" ? sample(lesson.example) : webSample(lesson.example)}
-    <a class="button primary" href="${link(lesson, "practice")}">Тапшырмага өтүү</a>
+    <section class="guided-example">
+      <h2>Болжоп көр</h2><p>${escape(predict)}</p>
+      ${isPython ? sample(lesson.example) : webSample(lesson.example)}
+      <details class="walkthrough"><summary>Кодду бөлүп түшүн</summary><dl>
+        ${steps.map(([snippet, explanation]) => `<div><dt><code>${escape(snippet)}</code></dt><dd>${escape(explanation)}</dd></div>`).join("")}
+      </dl></details>
+      <details class="experiment" id="experiment"><summary>Мисалды өзгөртүп көр</summary>
+        <p>${escape(change)}</p><div id="experiment-editor"></div>
+      </details>
+    </section>
+    <a class="button primary" href="${link(lesson, "practice")}">Өзүң жазып көр</a>
   </article>`;
+}
+
+function bindExample(lesson) {
+  const isPython = lesson.module.track === "python";
+  const inputs = exampleInputs[lesson.id] || [];
+  if (isPython) {
+    const button = document.querySelector("#sample-run");
+    const output = document.querySelector("#sample-result");
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      output.hidden = false;
+      output.textContent = workerReady ? "Python иштеп жатат…" : loadingMessage;
+      try {
+        const feedback = await runPython(lesson.example, [{ inputs }]);
+        output.innerHTML = outputOf(feedback, false);
+      } catch (error) {
+        output.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  } else {
+    bindWebSample(main, lesson.example);
+  }
+
+  const experiment = document.querySelector("#experiment");
+  const target = document.querySelector("#experiment-editor");
+  experiment.addEventListener("toggle", () => {
+    if (!experiment.open || target.hasChildNodes()) return;
+    if (isPython) {
+      const example = { code: lesson.example, inputs: inputs.join("\n") };
+      target.innerHTML = editor(example.code, example.inputs, false);
+      bindEditor(undefined, { example });
+    } else {
+      target.innerHTML = webEditor(lesson.example, false);
+      bindWebEditor(target, { starter: lesson.example, filename: lesson.id + "-example" });
+    }
+  });
 }
 
 function editor(codeText, inputs, withTests) {
@@ -253,18 +303,33 @@ ${escape(inputs)}</textarea></details>
   </section>`;
 }
 
-function practiceLesson(lesson) {
-  const work = progressFor(lesson.id);
+function practiceLesson(lesson, exercise = lesson) {
+  const work = progressFor(exercise.id);
+  const isExtra = exercise !== lesson;
   const isPython = lesson.module.track === "python";
-  return `<section class="panel assignment"><h2>${icon("code")} Тапшырма</h2><p>${escape(lesson.task)}</p>
+  const firstCheck = exercise.checks[0];
+  const showEditorGuide = isPython && lesson.module.id === "start";
+  return `<section class="panel assignment"><h2>${icon("code")} ${isExtra ? escape(exercise.title) : "Өзүң жазып көр"}</h2><p>${escape(exercise.task)}</p>
+    ${!isExtra && lesson.plan ? `<details class="walkthrough"><summary>Долбоорду кадамдарга бөл</summary>
+      <ol class="project-plan">${lesson.plan.map((step) => `<li>${escape(step)}</li>`).join("")}</ol></details>` : ""}
+    ${isPython && firstCheck.expected !== null ? `<div class="practice-example">
+      ${firstCheck.inputs.length ? `<div><h3>Мисал киргизүү</h3><pre>${escape(firstCheck.inputs.join("\n"))}</pre></div>` : ""}
+      <div><h3>Күтүлгөн натыйжа</h3><pre>${escape(firstCheck.expected || "Эч нерсе чыкпайт")}</pre></div>
+    </div>` : ""}
+    ${showEditorGuide ? `<details class="walkthrough"><summary>Редакторду кантип колдоном?</summary>
+      <p>Кодду main.py талаасына тер. Python буйруктары үчүн латын тамгаларын, текст үчүн кыргызча тамгаларды колдонсоң болот. «Иштетүү» коддун натыйжасын көрсөтөт. «Тапшырманы текшерүү» жыйынтык талапка туура келерин бир же бир нече мисалда сынайт.</p></details>` : ""}
     <div class="hints">
-      <details><summary>${icon("bulb")} Жардамды көрсөтүү</summary><ol>${lesson.hints.map((hint) => `<li>${escape(hint)}</li>`).join("")}</ol></details>
-      <details><summary>Чечимдин үлгүсү</summary>${isPython ? `<pre><code>${escape(lesson.solution)}</code></pre>` : webCodeBlocks(lesson.solution)}</details>
+      ${exercise.hints.map((hint, index) => `<details><summary>${icon("bulb")} Жардам ${index + 1}</summary><p>${escape(hint)}</p></details>`).join("")}
     </div>
   </section>
-  ${isPython ? editor(work.code ?? lesson.starter, work.inputs ?? lesson.checks[0].inputs.join("\n"), true)
-    : webEditor(work.web ?? lesson.starter, true)}
-  <a class="button secondary practice-next" href="${link(lesson, "quiz")}">Кыска тестке өтүү</a>`;
+  ${isPython ? editor(work.code ?? exercise.starter, work.inputs ?? firstCheck.inputs.join("\n"), true)
+    : webEditor(work.web ?? exercise.starter, true)}
+  <div class="practice-actions">
+    <a class="button secondary" href="${link(lesson, isExtra ? "practice" : "quiz")}">${isExtra ? "Тапшырмага кайтуу" : "Кыска тестке өтүү"}</a>
+    ${lesson.extra && !isExtra ? `<a class="text-link" href="${link(lesson, "extra")}">Кошумча көнүгүү</a>` : ""}
+  </div>
+  <details class="panel hints practice-solution"><summary>Чечимдин үлгүсү</summary><p>Өз аракетиңден кийин ачып, коддорду салыштырып көр.</p>
+    ${isPython ? `<pre><code>${escape(exercise.solution)}</code></pre>` : webCodeBlocks(exercise.solution)}</details>`;
 }
 
 function quizLesson(lesson) {
@@ -286,6 +351,8 @@ function quizLesson(lesson) {
 function lessonPage(lesson, tab) {
   const adjacent = lessons[lessons.indexOf(lesson) + 1];
   const isPython = lesson.module.track === "python";
+  const exercise = tab === "extra" ? lesson.extra : lesson;
+  const content = tab === "read" ? readLesson(lesson) : tab === "quiz" ? quizLesson(lesson) : practiceLesson(lesson, exercise);
   state.last = lesson.id;
   save();
   main.innerHTML = `<a class="text-link back-link" href="#course/${lesson.module.id}">Окуу жолу / ${lesson.module.title}</a>
@@ -294,7 +361,7 @@ function lessonPage(lesson, tab) {
     <h1>${escape(lesson.title)}</h1><p>${escape(lesson.goal)}</p>
   </header>
   <div class="lesson-grid">
-    <div>${areaTabs(lesson, tab)}${{ read: readLesson, practice: practiceLesson, quiz: quizLesson }[tab](lesson)}</div>
+    <div>${areaTabs(lesson, tab)}${content}</div>
     <aside class="lesson-aside">
       <section class="panel lesson-list"><h2>Модулдагы сабактар</h2><ol>
         ${lessons.filter((item) => item.module === lesson.module).map((item) => `<li><a ${item.id === lesson.id ? 'aria-current="page"' : ""} href="${link(item)}"><span class="lesson-mark">${completed(item) ? "✓" : item.index + 1}</span><span>${escape(item.title)}</span></a></li>`).join("")}
@@ -306,34 +373,18 @@ function lessonPage(lesson, tab) {
     <a class="button secondary" href="${adjacent ? link(adjacent) : "#progress"}">${adjacent ? "Кийинки сабак" : "Прогрессти көрүү"}</a>
   </nav>`;
 
-  if (tab === "read" && !isPython) bindWebSample(main, lesson.example);
-  if (tab === "read" && isPython) {
-    const button = document.querySelector("#sample-run");
-    const output = document.querySelector("#sample-result");
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      output.hidden = false;
-      output.textContent = workerReady ? "Python иштеп жатат…" : loadingMessage;
-      try {
-        const [result] = await runPython(lesson.example, [{ inputs: exampleInput[lesson.id] || [] }]);
-        output.textContent = result.error || result.output || "Программа бүттү.";
-      } catch (error) {
-        output.textContent = error.message;
-      } finally {
-        button.disabled = false;
-      }
-    });
-  }
-  if (tab === "practice" && isPython) bindEditor(lesson);
-  if (tab === "practice" && !isPython) {
+  if (tab === "read") bindExample(lesson);
+  const isPractice = tab === "practice" || tab === "extra";
+  if (isPractice && isPython) bindEditor(exercise, { lesson, tab });
+  if (isPractice && !isPython) {
     bindWebEditor(main, {
-      starter: lesson.starter,
-      checks: lesson.checks,
-      filename: lesson.id,
-      onEdit: (web) => updateWork(lesson.id, { web }),
+      starter: exercise.starter,
+      checks: exercise.checks,
+      filename: exercise.id.replace(":", "-"),
+      onEdit: (web) => updateWork(exercise.id, { web }),
       onPassed: () => {
-        updateWork(lesson.id, { passed: true });
-        refreshLessonProgress(lesson, "practice");
+        updateWork(exercise.id, { passed: true });
+        refreshLessonProgress(lesson, tab);
       },
     });
   }
@@ -486,6 +537,7 @@ function runPython(source, cases) {
 
 const explanations = {
   SyntaxError: "Тырмакчаларды, кашааларды жана блоктун аягындагы кош чекитти текшер.",
+  AssertionError: "Текшерилген шарт туура чыккан жок. Код берген маани менен күткөн маанини салыштыр.",
   IndentationError: "Блоктун саптарын бирдей өлчөмдө ичкери жылдыр.",
   NameError: "Өзгөрмө же функциянын атын текшер. Аны колдонордон мурун аныкта.",
   TypeError: "Амалга же функцияга берилген маанилердин түрүн текшер.",
@@ -508,11 +560,11 @@ function outputOf(results, grading) {
       ${!result.passed && result.inputs.length ? `<small>Киргизүү</small><pre>${escape(result.inputs.join("\n"))}</pre>` : ""}
       ${result.error ? `<pre>${escape(result.error)}</pre><small>${escape(explanations[result.errorType] || "")}</small>` : ""}
       ${result.expected !== undefined ? `<small>Күтүлгөн натыйжа</small><pre>${escape(result.expected || "(бош)")}</pre><small>Сенин натыйжаң</small><pre>${escape(result.output || "(бош)")}</pre>` : ""}
-      ${result.assertion ? `<small>Күтүлгөн жыйынтык дал келген жок (мисал ${result.assertion}). Функциянын кайтарган маанисин текшер.</small>` : ""}
+      ${result.assertion ? `<small>Тапшырмадагы ${result.assertion}-шарт аткарылган жок. ${result.output ? "Экрандагы натыйжа чыкты, бирок коддогу маанилерди да текшер." : "Функциянын жыйынтыгын же өзгөрмөлөрдүн маанисин кайра кара."}</small>` : ""}
     </li>`).join("")}</ul>`;
 }
 
-function bindEditor(lesson) {
+function bindEditor(exercise, { lesson = exercise, tab = "practice", example } = {}) {
   const editorField = document.querySelector("#code-editor");
   const inputField = document.querySelector("#stdin");
   const numbers = document.querySelector("#line-numbers");
@@ -527,8 +579,9 @@ function bindEditor(lesson) {
   };
   const persist = () => {
     updateNumbers();
-    if (lesson) {
-      updateWork(lesson.id, { code: editorField.value, inputs: inputField.value });
+    if (example) return;
+    if (exercise) {
+      updateWork(exercise.id, { code: editorField.value, inputs: inputField.value });
     } else {
       Object.assign(state, { sandbox: editorField.value, sandboxInput: inputField.value });
       save();
@@ -536,7 +589,7 @@ function bindEditor(lesson) {
   };
   const execute = async (grading) => {
     const source = editorField.value;
-    const cases = grading ? lesson.checks : [{ inputs: inputField.value ? inputField.value.split("\n") : [] }];
+    const cases = grading ? exercise.checks : [{ inputs: inputField.value ? inputField.value.split("\n") : [] }];
     run.disabled = true;
     if (check) check.disabled = true;
     stop.hidden = false;
@@ -545,8 +598,8 @@ function bindEditor(lesson) {
       const feedback = await runPython(source, cases);
       results.innerHTML = outputOf(feedback, grading);
       if (grading && feedback.every((result) => result.passed)) {
-        updateWork(lesson.id, { passed: true });
-        if (results.isConnected) refreshLessonProgress(lesson, "practice");
+        updateWork(exercise.id, { passed: true });
+        if (results.isConnected) refreshLessonProgress(lesson, tab);
       }
     } catch (error) {
       results.textContent = error.message;
@@ -588,13 +641,15 @@ function bindEditor(lesson) {
   inputField.addEventListener("input", persist);
   document.querySelector("#reset-code").addEventListener("click", () => {
     if (!confirm("Редактордогу кодду баштапкы абалга кайтаралыбы?")) return;
-    editorField.value = lesson?.starter ?? emptyState.sandbox;
+    editorField.value = exercise?.starter ?? example?.code ?? emptyState.sandbox;
+    if (example) inputField.value = example.inputs;
     persist();
     editorField.focus();
   });
   document.querySelector("#download-code").addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([editorField.value], { type: "text/x-python;charset=utf-8" }));
-    const anchor = Object.assign(document.createElement("a"), { href: url, download: (lesson?.id || "main") + ".py" });
+    const filename = exercise?.id.replace(":", "-") ?? (example ? "example" : "main");
+    const anchor = Object.assign(document.createElement("a"), { href: url, download: filename + ".py" });
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -622,7 +677,11 @@ function route() {
     else item.removeAttribute("aria-current");
   });
   updateHeader();
-  if (page === "lesson") lessonPage(lessonById.get(id) || lessons[0], ["read", "practice", "quiz"].includes(requestedTab) ? requestedTab : "read");
+  if (page === "lesson") {
+    const lesson = lessonById.get(id) || lessons[0];
+    const tabs = lesson.extra ? ["read", "practice", "quiz", "extra"] : ["read", "practice", "quiz"];
+    lessonPage(lesson, tabs.includes(requestedTab) ? requestedTab : "read");
+  }
   if (page === "home") dashboard();
   if (page === "course") catalog(id);
   if (page === "lab") lab(id);

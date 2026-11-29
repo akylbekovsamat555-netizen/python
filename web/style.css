@@ -121,11 +121,8 @@ main:focus:not(:focus-visible) { outline: none; }
 .window-type { justify-self: end; font-size: .65rem; color: #b9cbe2; }
 .window-text { display: grid; gap: .55rem; padding: 1.35rem .7rem; white-space: nowrap; }
 .code-number { display: inline-block; width: 2.3em; color: #93a6bc; }
-.tk-comment { color: #9db0c6; }
 .tk-call { color: #87d6ee; }
 .tk-string { color: #b2e0a7; }
-.tk-var { color: #ffd098; }
-.tk-op { color: #eaaff5; }
 .window-output { border-top: 1px solid #344d6b; padding: .95rem .85rem; color: #b5e8c2; white-space: nowrap; }
 .window-output span { color: #ffc082; margin-right: .3rem; }
 .window-output b { display: inline-block; width: .38rem; height: .8em; background: #ffc082; vertical-align: -.02rem; margin-left: .15rem; }
@@ -234,14 +231,15 @@ input[type="search"], select, .tutor-panel textarea {
 .lesson-duration { margin-left: .4rem; font-weight: 500; }
 .lesson-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 15.5rem); gap: 1rem; align-items: start; }
 .lesson-grid > div { min-width: 0; }
-.tabs { display: flex; gap: .85rem; padding-left: .25rem; margin-bottom: .7rem; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: .15rem clamp(.45rem, 2vw, .85rem); padding-left: .25rem; margin-bottom: .7rem; border-bottom: 1px solid var(--line); }
 .tabs a { display: flex; align-items: center; gap: .25rem; padding: .55rem .2rem; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 670; font-size: .88rem; }
 .tabs a[aria-current="page"] { color: #143d68; border-bottom-color: #ca7028; }
 .tabs a:hover { color: #143d68; }
 .tabs .icon { color: #237053; }
 .theory section + section { margin-top: 1.1rem; }
 .theory section p { margin-top: .38rem; }
-.theory .button { margin-top: 1.1rem; }
+.theory > .button { margin-top: 1.1rem; }
+.guided-example { padding-top: 1rem; border-top: 1px solid var(--line); }
 .sample { margin-top: 1.05rem; border-radius: .64rem; overflow: hidden; color: #e0edf9; background: #16263c; }
 .sample > div:first-child, .editor-top {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem;
@@ -250,7 +248,25 @@ input[type="search"], select, .tutor-panel textarea {
 }
 .sample pre, .hints pre, .output-body pre { padding: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .91rem/1.55 var(--mono); }
 .sample pre code, .hints pre code { font: inherit; }
-.sample-result { border-top: 1px solid #45617f; color: #b0ebc9; }
+.sample .sample-result { border-top: 1px solid #45617f; color: #b0ebc9; }
+.sample .sample-result pre { padding: 0; color: inherit; }
+.sample .output-tip { color: #f4d6ac; }
+.walkthrough, .experiment {
+  margin-top: .75rem; padding: .68rem .8rem; border: 1px solid var(--line);
+  border-radius: .55rem; background: #f4f7fb;
+}
+.walkthrough summary, .experiment summary { cursor: pointer; color: #244a70; font-size: .92rem; font-weight: 700; }
+.walkthrough dl { margin: .65rem 0 0; }
+.walkthrough dl > div + div { margin-top: .58rem; padding-top: .58rem; border-top: 1px solid var(--line); }
+.walkthrough dt code {
+  display: inline-block; max-width: 100%; padding: .1rem .35rem; border-radius: .25rem;
+  background: #e7eef8; font: .87rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.walkthrough dd { margin: .25rem 0 0; font-size: .92rem; line-height: 1.5; }
+.experiment .editor-body { height: clamp(8.5rem, 24vh, 17rem); }
+.experiment .web-fields textarea { height: 10rem; }
+.project-plan { margin-top: .5rem; padding-left: 1.25rem; font-size: .92rem; line-height: 1.55; }
+.project-plan li + li { margin-top: .35rem; }
 .subtle { background: transparent; border: 1px solid #bdcbdb; border-radius: .42rem; padding: .35rem .55rem; color: #294763; font: 650 .76rem "Segoe UI", sans-serif; }
 .on-dark { color: #e6eef9; border-color: #6483a0; }
 .on-dark:hover { background: #365272; }
@@ -269,11 +285,14 @@ input[type="search"], select, .tutor-panel textarea {
 .lesson-footer > :first-child { margin-right: auto; color: #24654a; font-size: .9rem; font-weight: 700; }
 
 .assignment p { margin-top: .4rem; }
+.practice-example { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .55rem; margin-top: .75rem; }
+.practice-example > div { min-width: 0; padding: .6rem .7rem; border-radius: .42rem; background: #edf4fa; }
+.practice-example h3 { margin-bottom: .25rem; color: #304e6b; font-size: .83rem; }
+.practice-example pre { font: .9rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hints { display: grid; gap: .45rem; margin-top: .72rem; }
 .hints details { background: #f3f6fa; border: 1px solid #e3e9f0; border-radius: .45rem; padding: .5rem .7rem; }
 .hints summary { cursor: pointer; color: #2f4f6b; font-weight: 650; font-size: .91rem; }
-.hints ol { padding-left: 1.3rem; margin-top: .4rem; font-size: .92rem; line-height: 1.48; }
-.hints li + li { margin-top: .29rem; }
+.hints p { font-size: .92rem; }
 .hints pre { padding: .55rem .05rem; color: #264b6f; }
 .editor-panel { min-width: 0; margin-top: .7rem; overflow: hidden; border: 1px solid #304b68; border-radius: .67rem; background: #132238; color: #e3ecf8; }
 .editor-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -302,7 +321,9 @@ input[type="search"], select, .tutor-panel textarea {
 .test-results li { padding: .36rem .4rem; background: #f5f7fa; border-radius: .4rem; }
 .test-results li + li { margin-top: .34rem; }
 .test-results small { display: block; margin-top: .25rem; font-size: .83rem; }
-.practice-next { margin-top: .75rem; }
+.practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-top: .75rem; }
+.practice-solution { display: block; padding: .65rem .8rem; }
+.practice-solution p { margin-top: .4rem; }
 .quiz fieldset { display: grid; padding: 0; border: 0; margin: .75rem 0; gap: .44rem; }
 .choice { display: flex; align-items: baseline; gap: .55rem; padding: .65rem; border: 1px solid var(--line); border-radius: .43rem; cursor: pointer; }
 .choice:has(input:checked) { border-color: #7194b7; background: #edf5ff; }
